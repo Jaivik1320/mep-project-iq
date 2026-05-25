@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEP Project Intelligence — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f7f7f5;
+      --bg-tertiary: #f0efeb;
+      --border: rgba(0,0,0,0.10);
+      --border-md: rgba(0,0,0,0.18);
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b66;
+      --text-tertiary: #a0a09a;
+      --teal-50: #E1F5EE;
+      --teal-100: #9FE1CB;
+      --teal-400: #1D9E75;
+      --teal-600: #0F6E56;
+      --coral-50: #FAECE7;
+      --coral-600: #993C1D;
+      --amber-50: #FAEEDA;
+      --amber-400: #EF9F27;
+      --amber-600: #854F0B;
+      --blue-50: #E6F1FB;
+      --blue-600: #185FA5;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── top nav ── */
+    .topnav {
+      background: var(--bg-primary);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-logo {
+      width: 28px; height: 28px;
+      background: var(--teal-400);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 15px;
+    }
+    .nav-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .nav-tag { font-size: 11px; color: var(--text-tertiary); margin-left: 2px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-pill {
+      font-size: 11px; font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--teal-50);
+      color: var(--teal-600);
+    }
+    .nav-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 0.5px solid var(--border-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    }
+
+    /* ── layout ── */
+    .workspace {
+      flex: 1;
+      display: flex;
+      max-width: 1100px;
+      width: 100%;
+      margin: 24px auto;
+      gap: 20px;
+      padding: 0 20px;
+      align-items: flex-start;
+    }
+
+    /* ── sidebar ── */
+    .sidebar {
+      width: 230px;
+      flex-shrink: 0;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 14px 16px 12px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .sidebar-eyebrow {
+      font-size: 10px; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 4px;
+    }
+    .sidebar-projname { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .sidebar-phases { padding: 6px 0; }
+    .phase-row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 16px; cursor: pointer;
+      font-size: 13px; color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      transition: background 0.12s, color 0.12s;
+    }
+    .phase-row:hover { background: var(--bg-secondary); color: var(--text-primary); }
+    .phase-row.active { background: var(--bg-secondary); color: var(--text-primary); border-left-color: var(--teal-400); font-weight: 500; }
+    .phase-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--border-md); flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .phase-row.done .phase-dot { background: var(--teal-400); }
+    .phase-row.active .phase-dot { background: var(--teal-400); }
+    .phase-row.warn .phase-dot { background: var(--amber-400); }
+    .sidebar-foot { padding: 12px 16px; border-top: 0.5px solid var(--border); }
+    .prog-label { font-size: 11px; color: var(--text-tertiary); display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .prog-track { height: 3px; background: var(--border); border-radius: 2px; }
+    .prog-fill { height: 3px; background: var(--teal-400); border-radius: 2px; transition: width 0.3s; }
+
+    /* ── main panel ── */
+    .panel {
+      flex: 1;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .panel-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 500;
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .badge-warn { background: var(--amber-50); color: var(--amber-600); }
+    .badge-ok { background: var(--teal-50); color: var(--teal-600); }
+    .badge-info { background: var(--blue-50); color: var(--blue-600); }
+
+    .questions-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 540px; }
+
+    /* ── question card ── */
+    .qcard {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .qcard:hover { border-color: var(--border-md); }
+    .qcard.answered { border-color: rgba(29,158,117,0.3); }
+    .qcard.flagged-card { border-color: rgba(239,159,39,0.4); }
+    .qcard-head {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; cursor: pointer;
+    }
+    .qicon {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0; margin-top: 1px;
+    }
+    .qicon-critical { background: var(--coral-50); color: var(--coral-600); }
+    .qicon-standard { background: var(--blue-50); color: var(--blue-600); }
+    .qicon-done { background: var(--teal-50); color: var(--teal-600); }
+    .qmeta { flex: 1; }
+    .qlabel { font-size: 11px; color: var(--text-tertiary); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .qquestion { font-size: 13px; font-weight: 500; color: var(--text-primary); line-height: 1.45; }
+    .qchevron { font-size: 16px; color: var(--text-tertiary); transition: transform 0.2s; margin-top: 3px; }
+    .qchevron.open { transform: rotate(180deg); }
+
+    .qbody { display: none; border-top: 0.5px solid var(--border); padding: 12px 14px 14px 54px; }
+    .qbody.open { display: block; }
+    .qhint { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }
+    .qopts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .opt {
+      font-size: 12px; padding: 5px 11px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: transparent; cursor: pointer;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      transition: all 0.12s;
+    }
+    .opt:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-md); }
+    .opt.selected { background: var(--teal-50); border-color: var(--teal-100); color: var(--teal-600); font-weight: 500; }
+    .qnote {
+      width: 100%; font-size: 12px;
+      padding: 7px 9px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: var(--font);
+      resize: vertical; outline: none;
+      margin-bottom: 8px;
+    }
+    .qnote:focus { border-color: var(--teal-400); }
+    .qactions { display: flex; align-items: center; gap: 8px; }
+    .flag-btn {
+      font-size: 11px; padding: 4px 9px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: transparent; cursor: pointer;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      display: flex; align-items: center; gap: 4px;
+      transition: all 0.12s;
+    }
+    .flag-btn:hover { background: var(--coral-50); border-color: rgba(153,60,29,0.3); color: var(--coral-600); }
+    .flag-btn.on { background: var(--amber-50); border-color: rgba(239,159,39,0.4); color: var(--amber-600); }
+    .insight-chip {
+      font-size: 11px; color: var(--text-tertiary);
+      display: flex; align-items: center; gap: 3px;
+    }
+    .insight-box {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px; margin-top: 10px;
+    }
+    .insight-title {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-tertiary);
+      margin-bottom: 4px; display: flex; align-items: center; gap: 4px;
+    }
+    .insight-text { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+    /* ── panel footer ── */
+    .panel-foot {
+      padding: 12px 20px;
+      border-top: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-secondary);
+    }
+    .foot-btn {
+      font-size: 12px; padding: 7px 14px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg-primary); cursor: pointer;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      display: flex; align-items: center; gap: 6px;
+      transition: all 0.12s;
+    }
+    .foot-btn:hover { color: var(--text-primary); border-color: var(--border-md); }
+    .foot-btn-primary {
+      background: var(--teal-400); border-color: var(--teal-400);
+      color: #fff; font-weight: 500;
+    }
+    .foot-btn-primary:hover { background: var(--teal-600); border-color: var(--teal-600); color: #fff; }
+    .foot-status { font-size: 12px; color: var(--text-tertiary); }
+
+    /* ── demo banner ── */
+    .demo-banner {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 12px; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 16px;
+    }
+    .demo-banner i { color: var(--text-tertiary); font-size: 15px; }
+
+    @media (max-width: 700px) {
+      .workspace { flex-direction: column; padding: 0 12px; margin: 12px auto; }
+      .sidebar { width: 100%; }
+      .questions-list { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-brand">
+    <div class="nav-logo"><i class="ti ti-building-factory-2"></i></div>
+    <div>
+      <span class="nav-name">ProjectIQ</span>
+      <span class="nav-tag">MEP Engineering</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-pill">Demo build</span>
+    <div class="nav-avatar">JA</div>
+  </div>
+</nav>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-eyebrow">Active project</div>
+      <div class="sidebar-projname">Westfield Mixed-Use — Phase 2</div>
+    </div>
+    <div class="sidebar-phases" id="phaseList"></div>
+    <div class="sidebar-foot">
+      <div class="prog-label"><span>Overall progress</span><span id="progPct">38%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:38%"></div></div>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title" id="panelTitle">HVAC Scoping</div>
+        <div class="panel-sub" id="panelSub">3 of 8 questions answered</div>
+      </div>
+      <span class="badge badge-warn" id="panelBadge">
+        <i class="ti ti-alert-triangle"></i> 2 gaps flagged
+      </span>
+    </div>
+
+    <div class="questions-list" id="questionsList">
+      <div class="demo-banner">
+        <i class="ti ti-info-circle"></i>
+        Click any question to expand it. Select an answer, add a note, or flag it for follow-up.
+      </div>
+    </div>
+
+    <div class="panel-foot">
+      <button class="foot-btn" onclick="prevPhase()"><i class="ti ti-arrow-left"></i> Back</button>
+      <span class="foot-status" id="footStatus">5 questions remaining</span>
+      <button class="foot-btn foot-btn-primary" onclick="nextPhase()">Next phase <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </main>
+</div>
+
+<script>
+const phases = [
+  { id:'site',      label:'Site & program',          state:'done' },
+  { id:'hvac',      label:'HVAC scoping',             state:'active' },
+  { id:'plumbing',  label:'Plumbing & drainage',      state:'warn' },
+  { id:'electrical',label:'Electrical distribution',  state:'pending' },
+  { id:'lighting',  label:'Lighting design',          state:'pending' },
+  { id:'fire',      label:'Fire protection',          state:'pending' },
+  { id:'controls',  label:'Building controls',        state:'pending' },
+  { id:'coord',     label:'Coordination & QA',        state:'pending' },
+];
+
+const allQuestions = {
+  hvac: [
+    {
+      id:'q1', priority:'critical', label:'System type',
+      question:'What HVAC system type is specified or preferred for this building?',
+      hint:'This determines the entire distribution strategy. Getting this wrong early creates cascading rework. Confirm with mechanical consultant and ownership before proceeding.',
+      options:['VRF / Mini-split','Central AHU','Fan coil units','DOAS + radiant','Hybrid'],
+      insight:'Mixed-use buildings above 6 floors typically benefit from DOAS + FCU — it separates ventilation from conditioning and reduces cross-contamination between residential and commercial zones.',
+      selected:'Fan coil units', flagged:false, note:''
+    },
+    {
+      id:'q2', priority:'critical', label:'Ventilation code basis',
+      question:'Which ventilation standard applies — ASHRAE 62.1, local code, or ownership spec?',
+      hint:'Mixed occupancy triggers the "multiple zones" provisions. Confirm the compliance path before sizing air quantities.',
+      options:['ASHRAE 62.1 prescriptive','ASHRAE 62.1 IAQ procedure','OBC Part 6','Owner spec supersedes'],
+      insight:null,
+      selected:null, flagged:true, note:"Ownership has a custom ventilation standard from their Calgary project — need to confirm if it applies here."
+    },
+    {
+      id:'q3', priority:'standard', label:'Thermal zoning',
+      question:'How many thermal zones are required, and what drives the zoning logic?',
+      hint:'Over-zoning is expensive. Under-zoning creates comfort complaints. Document the rationale so this decision doesn\'t get relitigated at permit.',
+      options:['Perimeter / core','Per suite','Per floor','Exposure-based','Occupancy-based'],
+      insight:'For mixed residential/commercial, zoning by occupancy type first, then exposure, typically minimises system count without sacrificing control.',
+      selected:'Per suite', flagged:false, note:''
+    },
+    {
+      id:'q4', priority:'standard', label:'Mechanical room',
+      question:'Has the mechanical room location been confirmed with the architect, and is the area sufficient?',
+      hint:'FCU systems need distributed mechanical space. Central systems need a single large room. Confirm area, ceiling height, and loading access.',
+      options:['Confirmed — adequate','Confirmed — needs revision','Tentative only','Not yet discussed'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+    {
+      id:'q5', priority:'standard', label:'Energy target',
+      question:'Is there an energy performance target — OBC SB-10, LEED, or Toronto Green Standard?',
+      hint:'Performance targets constrain equipment selection and affect life-cycle cost comparisons. Get this in writing before issuing preliminary design.',
+      options:['OBC SB-10 Tier 1','OBC SB-10 Tier 2','LEED Silver+','Toronto Green Standard','No specific target'],
+      insight:null,
+      selected:'OBC SB-10 Tier 1', flagged:false, note:''
+    },
+    {
+      id:'q6', priority:'standard', label:'Acoustic criteria',
+      question:'Are there acoustic NC/RC criteria for occupied spaces, and have equipment locations been reviewed?',
+      hint:'Residential suites above mechanical rooms are a persistent complaint source. Document criteria before equipment selection.',
+      options:['NC-25 (bedroom)','NC-30 (living)','NC-35 (office)','No criteria specified'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+    {
+      id:'q7', priority:'standard', label:'Commissioning plan',
+      question:'Is commissioning required by the owner or code, and who is the Cx authority?',
+      hint:'OBC requires functional performance testing for HVAC above a threshold. Confirm early — Cx affects design documentation requirements.',
+      options:['Owner-required, 3rd party Cx','Code-required only','Included in GC scope','Not yet determined'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+    {
+      id:'q8', priority:'standard', label:'Future provisions',
+      question:'Are any future HVAC provisions required — EV charging heat load, data centre expansion, future conversion?',
+      hint:'Sleeves, floor penetrations, and electrical capacity are cheap to rough-in now and expensive to add later.',
+      options:['EV charging thermal load','Data centre growth','Residential conversion','None identified'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+  ],
+  plumbing: [
+    {
+      id:'p1', priority:'critical', label:'Domestic water source',
+      question:'What is the incoming domestic water pressure and main size at the property line?',
+      hint:'Low pressure sites may need booster pumps. Confirm with the municipality before sizing distribution.',
+      options:['Confirmed adequate','Needs booster pump','Not yet confirmed'],
+      insight:'Booster pump selection affects electrical load, noise criteria, and maintenance access — establish this early.',
+      selected:null, flagged:true, note:''
+    },
+    {
+      id:'p2', priority:'standard', label:'Fixture count basis',
+      question:'Is the fixture count based on architectural drawings or the owner\'s program document?',
+      hint:'Discrepancies between arch drawings and program are common. Document which governs.',
+      options:['Architectural drawings','Owner program','Both reconciled'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+    {
+      id:'p3', priority:'standard', label:'Storm drainage',
+      question:'Has the storm drainage connection point been confirmed with civil, and is flow attenuation required?',
+      hint:'Municipalities increasingly require on-site retention. Confirm with civil engineer before sizing roof drains.',
+      options:['Confirmed — no attenuation','Flow attenuation required','Pending civil confirmation'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+  ],
+  electrical: [
+    {
+      id:'e1', priority:'critical', label:'Utility service',
+      question:'What utility service voltage and capacity has been confirmed with the electrical utility?',
+      hint:'Service confirmation can take 8–16 weeks. Initiate early or it becomes the critical path.',
+      options:['120/208V 3-phase','347/600V 3-phase','Pending utility confirmation'],
+      insight:'For buildings above ~1MW connected load, 347/600V distribution significantly reduces conductor sizing and losses.',
+      selected:null, flagged:false, note:''
+    },
+    {
+      id:'e2', priority:'standard', label:'EV charging provision',
+      question:'What level of EV charging infrastructure is required by code or owner?',
+      hint:'OBC now mandates EV-ready stalls in new construction. Confirm the percentage and whether charging management is required.',
+      options:['OBC minimum (20% EV-ready)','Owner spec — 50%+','Full charging (Level 2)','Not yet determined'],
+      insight:null,
+      selected:null, flagged:false, note:''
+    },
+  ],
+};
+
+let currentPhaseIdx = 1;
+let openCardId = null;
+
+function getPhaseId() { return phases[currentPhaseIdx].id; }
+function getQuestions() { return allQuestions[getPhaseId()] || []; }
+
+function renderSidebar() {
+  document.getElementById('phaseList').innerHTML = phases.map((p,i) => `
+    <div class="phase-row ${p.state==='done'?'done':''} ${i===currentPhaseIdx?'active':''} ${p.state==='warn'?'warn':''}" onclick="switchPhase(${i})">
+      <div class="phase-dot"></div>
+      <span>${p.label}</span>
+    </div>
+  `).join('');
+}
+
+function renderQuestions() {
+  const qs = getQuestions();
+  const answered = qs.filter(q=>q.selected).length;
+  const flagged  = qs.filter(q=>q.flagged).length;
+  const remaining = qs.length - answered;
+
+  document.getElementById('panelTitle').textContent = phases[currentPhaseIdx].label.replace(/^\w/,c=>c.toUpperCase());
+  document.getElementById('panelSub').textContent   = `${answered} of ${qs.length} questions answered`;
+  document.getElementById('footStatus').textContent = remaining===0 ? '✓ Phase complete' : `${remaining} question${remaining!==1?'s':''} remaining`;
+
+  const badge = document.getElementById('panelBadge');
+  if (flagged>0) {
+    badge.className='badge badge-warn';
+    badge.innerHTML=`<i class="ti ti-alert-triangle"></i> ${flagged} gap${flagged!==1?'s':''} flagged`;
+  } else if (remaining===0) {
+    badge.className='badge badge-ok';
+    badge.innerHTML=`<i class="ti ti-check"></i> Phase ready`;
+  } else {
+    badge.className='badge badge-info';
+    badge.innerHTML=`<i class="ti ti-pencil"></i> In progress`;
+  }
+
+  const list = document.getElementById('questionsList');
+  list.innerHTML = `<div class="demo-banner"><i class="ti ti-info-circle"></i> Click any question to expand it. Select an answer, add a note, or flag for follow-up.</div>` +
+  qs.map(q => {
+    const isOpen = openCardId === q.id;
+    const iconClass = q.selected ? 'qicon-done' : q.priority==='critical' ? 'qicon-critical' : 'qicon-standard';
+    const iconName  = q.selected ? 'ti-check' : q.priority==='critical' ? 'ti-alert-triangle' : 'ti-help-circle';
+    const cardClass = q.selected ? 'answered' : q.flagged ? 'flagged-card' : '';
+    return `
+    <div class="qcard ${cardClass}" id="card-${q.id}">
+      <div class="qcard-head" onclick="toggleCard('${q.id}')">
+        <div class="qicon ${iconClass}"><i class="ti ${iconName}"></i></div>
+        <div class="qmeta">
+          <div class="qlabel">${q.priority==='critical'?'Critical decision':'Standard question'} · ${q.label}</div>
+          <div class="qquestion">${q.question}</div>
+        </div>
+        <i class="ti ti-chevron-down qchevron ${isOpen?'open':''}"></i>
+      </div>
+      <div class="qbody ${isOpen?'open':''}" id="body-${q.id}">
+        <p class="qhint">${q.hint}</p>
+        <div class="qopts">${q.options.map(o=>`<button class="opt ${q.selected===o?'selected':''}" onclick="selectOpt('${q.id}','${o.replace(/'/g,"\\'")}',event)">${o}</button>`).join('')}</div>
+        <textarea class="qnote" rows="2" placeholder="Engineer's note…" oninput="saveNote('${q.id}',this.value)">${q.note}</textarea>
+        <div class="qactions">
+          <button class="flag-btn ${q.flagged?'on':''}" onclick="toggleFlag('${q.id}',event)">
+            <i class="ti ti-flag"></i>${q.flagged?'Flagged for follow-up':'Flag for follow-up'}
+          </button>
+          ${q.insight?`<span class="insight-chip"><i class="ti ti-bulb"></i> insight available</span>`:''}
+        </div>
+        ${isOpen && q.insight ? `<div class="insight-box"><div class="insight-title"><i class="ti ti-bulb"></i> Engineer insight</div><div class="insight-text">${q.insight}</div></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id) { openCardId = openCardId===id ? null : id; renderQuestions(); }
+function selectOpt(qid, opt, e) {
+  e.stopPropagation();
+  const qs = getQuestions();
+  const q = qs.find(x=>x.id===qid);
+  if (!q) return;
+  q.selected = opt;
+  openCardId = qid;
+  renderQuestions();
+}
+function saveNote(qid, val) {
+  const q = getQuestions().find(x=>x.id===qid);
+  if (q) q.note = val;
+}
+function toggleFlag(qid, e) {
+  e.stopPropagation();
+  const q = getQuestions().find(x=>x.id===qid);
+  if (!q) return;
+  q.flagged = !q.flagged;
+  openCardId = qid;
+  renderQuestions();
+}
+function switchPhase(idx) { currentPhaseIdx=idx; openCardId=null; renderSidebar(); renderQuestions(); }
+function nextPhase() { if (currentPhaseIdx<phases.length-1) switchPhase(currentPhaseIdx+1); }
+function prevPhase() { if (currentPhaseIdx>0) switchPhase(currentPhaseIdx-1); }
+
+renderSidebar();
+renderQuestions();
+</script>
+</body>
+</html>
